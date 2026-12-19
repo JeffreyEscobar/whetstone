@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "whetstone-lora"
+version = "0.1.0"
+description = "LoRA fine-tune of a 0.6B model vs prompting, on Banking77 intent routing"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Jeffrey Escobar" }]
+dependencies = ["typer>=0.12", "rich>=13"]
+
+[project.optional-dependencies]
+train = ["torch>=2.4", "transformers>=4.51", "peft>=0.15", "accelerate>=1.0", "safetensors"]
+claude = ["anthropic>=2.23"]
+chart = ["matplotlib>=3.8"]
+dev = [
+  "whetstone-lora[claude,chart]",
+  "pytest>=8",
+  "pytest-cov",
+  "ruff>=0.6",
+  "mypy>=1.10",
+]
+
+[project.scripts]
+whetstone = "whetstone.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/whetstone"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
