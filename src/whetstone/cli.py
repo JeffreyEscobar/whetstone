@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import typer
@@ -40,6 +41,10 @@ def train(
 ) -> None:
     """Train a LoRA adapter on the known intents."""
 
+    # The settings the published run used on Apple silicon. They make the MPS allocator
+    # give memory back sooner. Set before torch is imported; ignored on CUDA and CPU.
+    os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.75")
+    os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.5")
     from whetstone.hf import TrainConfig, train_lora
 
     cfg = TrainConfig()

@@ -31,4 +31,4 @@ report:
 
 demo-gif:
 	.venv/bin/python scripts/termgif.py --out docs/demo.gif --title "whetstone" \
-		--prompt "whetstone demo" --cols 112 --rows 40 -- .venv/bin/whetstone demo --pause 1.4
+		--prompt "whetstone demo" --cols 150 --rows 46 -- .venv/bin/whetstone demo --pause 1.4

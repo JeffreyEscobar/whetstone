@@ -11,6 +11,7 @@ from rich.console import Console
 from rich.table import Table
 
 from whetstone.metrics import score
+from whetstone.prompts import INVALID
 
 ORDER = ["base-prompt", "lora-8", "lora", "claude"]
 NAMES = {
@@ -94,7 +95,7 @@ def chart(results: list[dict[str, Any]], out: Path) -> None:
         ("oos_caught", "Off-topic\ncaught"),
     ]
     scores = [score(r) for r in results]
-    fig, ax = plt.subplots(figsize=(9, 4.2), dpi=150)
+    fig, ax = plt.subplots(figsize=(10, 4.6), dpi=150)
     width = 0.8 / len(scores)
     colors = ["#9aa5b1", "#f0b429", "#2f80ed", "#d9730d"]
     for i, s in enumerate(scores):
@@ -107,7 +108,9 @@ def chart(results: list[dict[str, Any]], out: Path) -> None:
     ax.set_ylabel("Accuracy (%)")
     ax.set_ylim(0, 108)
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, fontsize=8, ncol=2, loc="upper right")
+    ax.legend(
+        frameon=False, fontsize=8, ncol=len(scores), loc="upper center", bbox_to_anchor=(0.5, -0.14)
+    )
     fig.tight_layout()
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
@@ -139,6 +142,7 @@ def _pick(results: list[dict[str, Any]]) -> list[int]:
         lambda i: lora[i]["split"] == "known" and ok(lora, i) and not ok(base, i) and not ok(cl, i),
         lambda i: lora[i]["split"] == "new" and not ok(lora, i) and ok(cl, i),
         lambda i: lora[i]["split"] == "new" and not ok(lora, i) and ok(cl, i),
+        lambda i: lora[i]["split"] == "oos" and lora[i]["pred"] == INVALID and ok(cl, i),
         lambda i: lora[i]["split"] == "oos" and not ok(lora, i) and ok(cl, i),
     ]
     picked: list[int] = []
@@ -165,5 +169,8 @@ def demo(results: list[dict[str, Any]], console: Console, pause: float = 0.0) ->
         for r, rows in aligned_ok:
             row = rows[i]
             mark = "[green]✓[/green]" if row["pred"] == row["gold"] else "[red]✗[/red]"
-            console.print(f"  {mark} {NAMES.get(r['system'], r['system']):<30} {row['pred']}")
+            shown = row["pred"]
+            if shown == INVALID:
+                shown = f"{INVALID} [dim](said {row['raw']!r})[/dim]"
+            console.print(f"  {mark} {NAMES.get(r['system'], r['system']):<30} {shown}")
         time.sleep(pause)
