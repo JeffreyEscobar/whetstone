@@ -181,6 +181,10 @@ def train_lora(
             opt.zero_grad()
             losses.append(loss.item())
             step += 1
+            if device == "mps" and step % 10 == 0:
+                # The MPS allocator keeps freed blocks cached, and on Apple silicon
+                # that cache grows until the run stalls or runs out of memory.
+                torch.mps.empty_cache()
             if step % 25 == 0 or step == total_steps:
                 recent = sum(losses[-25:]) / len(losses[-25:])
                 log(f"epoch {epoch + 1} step {step}/{total_steps} loss {recent:.4f}")
