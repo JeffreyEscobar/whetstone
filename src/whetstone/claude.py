@@ -44,6 +44,9 @@ def classify(
         msg = client.messages.create(
             model=model,
             max_tokens=24,
+            # A label is a few tokens. With thinking on, the budget can run out
+            # before any text, and a blank reply would be scored as a miss.
+            thinking={"type": "disabled"},
             system=system,
             messages=[{"role": "user", "content": text}],
         )
